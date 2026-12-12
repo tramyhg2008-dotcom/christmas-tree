@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sùng Mí Chá</title>
+  <meta name="theme-color" content="#070d1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/tree.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-snow="on" data-lights="twinkle">
+  <div class="sky" aria-hidden="true">
+    <div id="stars"></div>
+    <div class="sleigh">
+      <svg viewBox="0 0 150 62" fill="none">
+        <path d="M68 34Q90 28 106 34" stroke="#ffe9b0" stroke-opacity=".6"/>
+        <ellipse cx="14" cy="24" rx="9" ry="10" fill="#c98b4a"/>
+        <path d="M8 30H62L58 44Q56 48 50 48H16Q8 48 8 40Z" fill="#d7263d"/>
+        <path d="M4 54H60Q68 54 66 46M18 48V54M48 48V54" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="26" y="26" width="16" height="12" rx="5" fill="#ff5a6e"/>
+        <circle cx="34" cy="22" r="7" fill="#f6c9a6"/>
+        <path d="M27 20Q34 6 42 18Z" fill="#fff"/><path d="M27 21Q34 8 41 19Z" fill="#d7263d"/>
+        <g class="deer">
+          <ellipse cx="108" cy="38" rx="17" ry="8" fill="#d9a26a"/>
+          <path d="M120 34L132 22" stroke="#d9a26a" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="136" cy="20" r="6" fill="#d9a26a"/>
+          <circle cx="142" cy="21" r="2.6" fill="#ff4d4d"/>
+          <path d="M134 14L131 6M131 6L126 4M131 6L132 1M138 14L141 6M141 6L146 5" stroke="#f2d3a0" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M96 44L90 56M102 45L100 57M116 45L122 55M122 44L130 52" stroke="#d9a26a" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="runway" id="runway" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <h1>Sùng Mí Chá</h1>
+    <p class="tagline">Ghé qua treo món quà nhỏ, viết vài dòng chúc cho mọi người nhé.</p>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="tools" role="group" aria-label="Rũ tuyết và xoay cây">
+      <button class="btn btn-sm" id="shakeSnow" type="button">❄️ Rũ tuyết</button>
+      <button class="btn btn-sm" id="spinMotion" type="button" aria-pressed="false" title="Nghiêng/xoay điện thoại để xoay cây (cần cho phép cảm biến)">🧭 Cảm biến</button>
+      <button class="btn btn-sm" id="spinCam" type="button" aria-pressed="false" title="Dùng camera để theo dõi chuyển động và xoay cây (hình ảnh không rời khỏi máy bạn)">📷 Camera</button>
+      <button class="btn btn-sm" id="spinReset" type="button" hidden>↺ Đặt lại</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="tree-box" id="treeBox" tabindex="0" role="group" aria-label="Cây thông. Kéo hoặc vuốt ngang để xoay, bấm vào cây để rũ tuyết, phím mũi tên trái phải để xoay">
+      <div class="ground" aria-hidden="true"></div>
+      <div class="tree-shadow" aria-hidden="true"></div>
+      <div class="sway">
+        <svg class="tree-svg" viewBox="0 0 400 520" role="img" aria-label="Cây thông Noel với ông già Noel và người tuyết">
+          <defs>
+            <linearGradient id="pine1" x1="0" x2="1"><stop offset="0" stop-color="#0d5a3a"/><stop offset=".5" stop-color="#2a9b62"/><stop offset="1" stop-color="#0c4a33"/></linearGradient>
+            <linearGradient id="pine2" x1="0" x2="1"><stop offset="0" stop-color="#0c5236"/><stop offset=".5" stop-color="#24905a"/><stop offset="1" stop-color="#0b4430"/></linearGradient>
+            <linearGradient id="pine3" x1="0" x2="1"><stop offset="0" stop-color="#0b4a32"/><stop offset=".5" stop-color="#1f8554"/><stop offset="1" stop-color="#0a3d2c"/></linearGradient>
+            <linearGradient id="pine4" x1="0" x2="1"><stop offset="0" stop-color="#0a432e"/><stop offset=".5" stop-color="#1a7a4c"/><stop offset="1" stop-color="#093929"/></linearGradient>
+            <radialGradient id="gl0"><stop offset="0" stop-color="#ff5d73" stop-opacity=".85"/><stop offset="1" stop-color="#ff5d73" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gl1"><stop offset="0" stop-color="#ffd166" stop-opacity=".85"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gl2"><stop offset="0" stop-color="#6ec1ff" stop-opacity=".85"/><stop offset="1" stop-color="#6ec1ff" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gl3"><stop offset="0" stop-color="#7cf5c4" stop-opacity=".85"/><stop offset="1" stop-color="#7cf5c4" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gl4"><stop offset="0" stop-color="#ff9ad5" stop-opacity=".85"/><stop offset="1" stop-color="#ff9ad5" stop-opacity="0"/></radialGradient>
+            <radialGradient id="halo">
+              <stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="178" y="458" width="44" height="54" rx="4" fill="#5b3a24"/>
+          <g class="tiers" stroke="#0e5a3b" stroke-width="10" stroke-linejoin="round">
+            <polygon class="t4" points="200,250 30,470 370,470" fill="url(#pine4)"/>
+            <polygon class="t3" points="200,170 60,390 340,390" fill="url(#pine3)"/>
+            <polygon class="t2" points="200,100 92,300 308,300" fill="url(#pine2)"/>
+            <polygon class="t1" points="200,52 130,190 270,190" fill="url(#pine1)"/>
+          </g>
+          <g class="snow-caps" id="snowCaps"></g>
+          <g id="lights"></g>
+          <g class="star-g">
+            <circle class="halo halo-wide" cx="200" cy="38" r="90" fill="url(#halo)"/>
+            <circle class="halo" cx="200" cy="38" r="44" fill="url(#halo)"/>
+            <polygon class="star" fill="#ffe27a" stroke="#fff6c9" stroke-width="1.5" stroke-linejoin="round"
+              points="200,18 205,31.1 219,31.8 208.1,40.6 211.8,54.2 200,46.5 188.2,54.2 191.9,40.6 181,31.8 195,31.1"/>
+          </g>
+        </svg>
+        <div class="gifts" id="gifts"></div>
+      </div>
+      <div class="fireflies" id="fireflies" aria-hidden="true"></div>
+      <button class="empty-hint" id="emptyHint" type="button" hidden>🎁 Cây đang chờ món quà đầu tiên<small>Bấm vào đây để treo nhé</small></button>
+      <div class="cast" aria-hidden="true">
+        <span class="bubble bubble-sn"></span><span class="bubble bubble-santa"></span>
+        <svg class="snowman" data-dance="sway" viewBox="0 0 70 112">
+          <ellipse cx="35" cy="108" rx="26" ry="4" fill="#000" opacity=".25"/>
+          <g class="sn-body">
+            <path class="sn-arm sn-arm-l" d="M17 56L3 47M3 47L-1 41M3 47L-2 49" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path class="sn-arm sn-arm-r" d="M53 56L67 46M67 46L70 40M67 46L72 48" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <circle cx="35" cy="86" r="22" fill="#f4f8ff"/>
+            <circle cx="42" cy="90" r="17" fill="#cfdcf5" opacity=".35"/>
+            <circle cx="35" cy="58" r="16" fill="#f4f8ff"/>
+            <circle cx="35" cy="68" r="2.2" fill="#2b3350"/><circle cx="35" cy="78" r="2.2" fill="#2b3350"/><circle cx="35" cy="88" r="2.2" fill="#2b3350"/>
+            <rect x="46" y="48" width="7" height="17" rx="3" fill="#d7263d"/>
+            <g class="sn-head">
+              <circle cx="35" cy="35" r="12.5" fill="#f4f8ff"/>
+              <circle cx="28" cy="38" r="2.4" fill="#ffb3b3" opacity=".55"/><circle cx="42" cy="38" r="2.4" fill="#ffb3b3" opacity=".55"/>
+              <circle class="eye" cx="30.5" cy="32" r="1.7" fill="#1a1a2a"/><circle class="eye" cx="39.5" cy="32" r="1.7" fill="#1a1a2a"/>
+              <path d="M35 36L46 38L35 40Z" fill="#ff8a3d"/>
+              <rect x="22" y="22" width="26" height="4" rx="2" fill="#26233a"/>
+              <rect x="26" y="9" width="18" height="15" rx="2" fill="#26233a"/>
+              <rect x="26" y="19" width="18" height="4" fill="#d7263d"/>
+            </g>
+            <rect x="21" y="44" width="28" height="7" rx="3.5" fill="#d7263d"/>
+          </g>
+        </svg>
+        <svg class="santa" data-dance="bounce" viewBox="0 0 80 120">
+          <ellipse cx="40" cy="116" rx="27" ry="4" fill="#000" opacity=".25"/>
+          <g class="santa-body">
+            <rect x="27" y="90" width="11" height="22" rx="3" fill="#b3202c"/><rect x="42" y="90" width="11" height="22" rx="3" fill="#b3202c"/>
+            <rect x="24" y="106" width="16" height="9" rx="3" fill="#2b1d16"/><rect x="40" y="106" width="16" height="9" rx="3" fill="#2b1d16"/>
+            <g class="santa-arm-l">
+              <path d="M24 60Q12 70 14 82" stroke="#d7263d" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <circle cx="14" cy="84" r="5" fill="#1d1a22"/>
+            </g>
+            <path d="M20 94Q18 58 40 52Q62 58 60 94Z" fill="#d7263d"/>
+            <rect x="19" y="90" width="42" height="7" rx="3.5" fill="#fff"/><rect x="38" y="54" width="4" height="36" fill="#fff"/>
+            <rect x="20" y="74" width="40" height="6" fill="#1d1a22"/><rect x="35" y="72.5" width="10" height="9" rx="1.5" fill="#ffd166"/>
+            <g class="wave">
+              <path d="M56 60Q68 54 70 38" stroke="#d7263d" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <circle cx="70" cy="34" r="5" fill="#1d1a22"/>
+            </g>
+            <circle cx="40" cy="42" r="12" fill="#f6c9a6"/>
+            <circle cx="33" cy="45" r="2.5" fill="#f0a089" opacity=".6"/><circle cx="47" cy="45" r="2.5" fill="#f0a089" opacity=".6"/>
+            <path d="M28 44Q30 66 40 68Q50 66 52 44Q46 52 40 50Q34 52 28 44Z" fill="#fff"/>
+            <ellipse cx="34.5" cy="47" rx="5" ry="3" fill="#fff"/><ellipse cx="45.5" cy="47" rx="5" ry="3" fill="#fff"/>
+            <circle class="eye" cx="35" cy="40" r="1.4" fill="#222"/><circle class="eye" cx="45" cy="40" r="1.4" fill="#222"/>
+            <circle cx="40" cy="44" r="2.3" fill="#f0a089"/>
+            <path d="M27 36Q28 16 44 14Q54 14 56 30L53 36Z" fill="#d7263d"/>
+            <rect x="26" y="32" width="28" height="7" rx="3.5" fill="#fff"/>
+            <circle cx="55" cy="30" r="4.5" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <nav class="dock" aria-label="Điều khiển">
+    <button class="btn btn-primary" id="openForm" type="button">Treo quà lên cây</button>
+    <button class="btn btn-share" id="copyLink" type="button">🔗 Copy link gửi quà</button>
+    <button class="btn" id="openList" type="button">Xem lời chúc</button>
+    <button class="btn" id="toggleSnow" type="button" aria-pressed="true">Tuyết: bật</button>
+    <button class="btn" id="cycleLights" type="button">Đèn: nhấp nháy</button>
+  </nav>
+
+  <dialog id="formDlg" aria-labelledby="formTitle">
+    <form class="dlg-body" id="giftForm" novalidate>
+      <h2 id="formTitle">Treo quà lên cây</h2>
+      <label class="field"><span>Bạn tên gì?</span>
+        <input name="name" maxlength="30" required autocomplete="nickname" placeholder="Ví dụ: Minh Anh">
+      </label>
+      <fieldset class="field"><legend>Chọn món quà</legend><div class="chips" id="iconChips"></div></fieldset>
+      <fieldset class="field"><legend>Chọn màu</legend><div class="swatches" id="colorSwatches"></div></fieldset>
+      <fieldset class="field" id="styleField"><legend>Kiểu hộp quà</legend><div class="chips" id="styleChips"></div></fieldset>
+      <label class="field"><span>Lời chúc của bạn</span>
+        <textarea name="wish" rows="3" maxlength="200" placeholder="Viết vài dòng chúc mọi người nhé…"></textarea>
+        <small class="hint"><span id="wishCount">0</span>/200</small>
+      </label>
+      <p class="privacy-note">🔒 Lời chúc được giữ kín, chỉ chủ cây đọc được.</p>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="actions">
+        <button class="btn" type="button" data-close>Thôi để sau</button>
+        <button class="btn btn-primary" type="submit" id="submitBtn">Treo lên cây</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cardDlg" class="card" aria-labelledby="cardFrom">
+    <div class="dlg-body tag">
+      <div class="tag-icon" id="cardIcon"></div>
+      <h2 id="cardFrom"></h2>
+      <blockquote id="cardWish"></blockquote>
+      <p class="meta" id="cardMeta"></p>
+      <div class="actions"><button class="btn btn-primary" type="button" data-close>Đóng</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="listDlg" aria-labelledby="listTitle">
+    <div class="dlg-body">
+      <h2 id="listTitle">Mọi người đã chúc gì?</h2>
+      <ul class="gift-list" id="giftList"></ul>
+      <div class="actions"><button class="btn" type="button" data-close>Đóng</button></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/effects.js"></script>
+  <script src="js/fun.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/snow-shake.js"></script>
+  <script src="js/tree-spin.js"></script>
+</body>
+</html>

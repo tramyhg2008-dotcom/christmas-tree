@@ -1,0 +1,85 @@
+/* ===== Ông già Noel & người tuyết (to, nhảy nhót) + nhân vật chạy ngang màn hình ===== */
+.cast {
+  position: absolute; inset: 0; pointer-events: none;
+  /* đẩy nhân vật ra ngoài mép cây khi còn chỗ, hẹp màn hình thì tự thu lại để không bị cắt */
+  --out: max(0px, min(12cqw, calc((100vw - 100cqw) / 2 - 6px)));
+}
+.cast svg { position: absolute; bottom: -2%; overflow: visible; transform-origin: 50% 100%; }
+/* nhân vật và bóng thoại dịch nhẹ ngược chiều khi cây xoay (--par do js/tree-spin.js đặt) */
+.cast svg, .bubble { translate: calc(var(--par, 0) * 1cqw) 0; }
+.snowman { left: calc(var(--out) * -1 - 2%); width: 27cqw; }
+.santa { right: calc(var(--out) * -1 - 2%); width: 29cqw; }
+
+/* --- Chuyển động nền (thở, chớp mắt, vẫy tay nhẹ) --- */
+.sn-body { transform-origin: 35px 108px; animation: squish 3.4s ease-in-out infinite; }
+@keyframes squish { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .97); } }
+.sn-head { transform-origin: 35px 47px; animation: tilt 5.5s ease-in-out infinite; }
+@keyframes tilt { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+.sn-arm-r { transform-origin: 53px 56px; animation: wiggle 2.6s ease-in-out infinite; }
+.sn-arm-l { transform-origin: 17px 56px; }
+@keyframes wiggle { 50% { transform: rotate(-9deg); } }
+.cast .eye { transform-box: fill-box; transform-origin: center; animation: blink-eye 5s infinite; }
+@keyframes blink-eye { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.santa-body { transform-origin: 40px 115px; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-1.5px) scale(1.01, .99); } }
+.wave { transform-origin: 56px 60px; animation: wave 1.5s ease-in-out infinite; }
+.santa-arm-l { transform-origin: 24px 60px; }
+@keyframes wave { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(16deg); } }
+
+/* --- Các điệu nhảy: js/fun.js đổi data-dance trên từng nhân vật --- */
+[data-dance="bounce"] { animation: d-bounce .62s ease-in-out infinite; }   /* nhún nhảy theo nhịp */
+[data-dance="sway"]   { animation: d-sway .8s ease-in-out infinite; }      /* lắc hông */
+[data-dance="hop"]    { animation: d-hop 1s ease-in-out infinite; }        /* nhảy lò cò */
+[data-dance="spin"]   { animation: d-spin 2.4s ease-in-out infinite; }     /* xoay vòng */
+[data-dance="wave"]   { animation: d-bounce 1s ease-in-out infinite; }     /* vẫy tay nhiệt tình */
+[data-dance="jelly"]  { animation: d-jelly .7s ease-in-out infinite; }     /* người dẻo như thạch */
+@keyframes d-bounce { 0%, 100% { transform: translateY(0) scale(1.07, .92); } 40% { transform: translateY(-9%) scale(.95, 1.07); } 70% { transform: translateY(0) scale(1.07, .92); } }
+@keyframes d-sway   { 0%, 100% { transform: rotate(-9deg) translateX(-3%); } 50% { transform: rotate(9deg) translateX(3%); } }
+@keyframes d-hop    { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 25%, 75% { transform: translate(2%, -14%) rotate(6deg); } 50% { transform: translate(4%, 0) rotate(-4deg); } }
+@keyframes d-spin   {
+  0%, 50% { transform: perspective(500px) translateY(0) rotateY(0deg); }
+  75%     { transform: perspective(500px) translateY(-8%) rotateY(180deg); }
+  100%    { transform: perspective(500px) translateY(0) rotateY(360deg); }
+}
+@keyframes d-jelly  { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.12, .88); } 50% { transform: scale(.9, 1.12); } 75% { transform: scale(1.06, .95); } }
+
+[data-dance="wave"] .wave, [data-dance="wave"] .sn-arm-r { animation: wave-big .45s ease-in-out infinite; }
+[data-dance="wave"] .santa-arm-l, [data-dance="wave"] .sn-arm-l { animation: wave-big-l .45s ease-in-out infinite; }
+@keyframes wave-big   { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(26deg); } }
+@keyframes wave-big-l { 0%, 100% { transform: rotate(22deg); } 50% { transform: rotate(-26deg); } }
+
+/* --- Bong bóng thoại --- */
+.bubble {
+  position: absolute; bottom: 40cqw; width: max-content; max-width: 34cqw; text-align: center;
+  font: 600 clamp(11px, 2.7cqw, 14px)/1.25 var(--font-body); color: #2a1a00;
+  padding: 6px 10px; border-radius: 14px; background: #fff7db;
+  opacity: 0; scale: .85; transition: opacity .25s, scale .25s;
+}
+.bubble::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff7db; }
+.bubble.show { opacity: 1; scale: 1; }
+.bubble-sn { left: calc(var(--out) * -1); }
+.bubble-santa { right: calc(var(--out) * -1); }
+
+/* --- Nhân vật chạy ngang màn hình (js/fun.js tạo ra rồi tự xóa) --- */
+.runway { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.runner { position: absolute; left: 0; top: 0; will-change: transform; animation: run var(--dur, 9s) linear forwards; }
+@keyframes run {
+  from { transform: translate3d(var(--x0), var(--y0), 0); }
+  to   { transform: translate3d(var(--x1), var(--y1), 0); }
+}
+.runner > span { display: block; font-size: var(--sz, 46px); line-height: 1; filter: drop-shadow(0 0 8px rgba(255, 230, 150, .5)); }
+.runner-hop > span   { animation: r-hop .45s ease-in-out infinite; }
+.runner-slide > span { animation: r-slide .9s ease-in-out infinite; }
+.runner-spin > span  { animation: r-spin 1.4s linear infinite; }
+@keyframes r-hop   { 50% { transform: translateY(-.4em) rotate(8deg); } }
+@keyframes r-slide { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) translateY(-.1em); } }
+@keyframes r-spin  { to { transform: rotate(360deg); } }
+.meteor > span {   /* sao băng: một vệt sáng, đầu nằm bên phải rồi xoay theo hướng bay */
+  width: var(--sz); height: 3px; border-radius: 3px; font-size: 0; rotate: var(--rot, 0deg);
+  background: linear-gradient(90deg, transparent, #fff); box-shadow: 0 0 10px 2px rgba(255, 240, 180, .8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cast svg, .cast svg * { animation: none !important; }
+  .runway, .bubble { display: none; }
+}

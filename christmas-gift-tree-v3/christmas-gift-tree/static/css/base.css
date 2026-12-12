@@ -1,0 +1,115 @@
+/* ===== Màu sắc & font: sửa tại đây để đổi diện mạo toàn trang ===== */
+:root {
+  --night-0: #060b1c;
+  --night-1: #0e1d42;
+  --night-2: #14305a;
+  --warm-glow: rgba(255, 196, 92, .16);
+  --ink: #eef3ff;
+  --ink-dim: #b3c1e0;
+  --gold: #ffd166;
+  --panel-top: #16264f;
+  --panel-bot: #0f1a3a;
+  --panel-line: #31467d;
+  --field: #0a1330;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: hidden;
+  background:
+    radial-gradient(55% 42% at 50% 60%, var(--warm-glow), transparent 72%),
+    linear-gradient(180deg, var(--night-0) 0%, var(--night-1) 58%, var(--night-2) 100%);
+  background-attachment: fixed;
+}
+
+/* Bầu trời sao */
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#stars i {
+  position: absolute; border-radius: 50%; background: #fff;
+  animation: blink var(--dur) ease-in-out var(--off) infinite;
+}
+@keyframes blink { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+
+/* Ông già Noel lái xe tuần lộc, thỉnh thoảng bay ngang bầu trời */
+.sleigh {
+  position: absolute; top: 24%; left: 0; width: clamp(84px, 14vw, 132px); opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 120, .45));
+  animation: fly 52s linear 8s infinite;
+}
+.sleigh svg { display: block; width: 100%; animation: sleigh-bob 1.6s ease-in-out infinite; }
+.deer { transform-box: fill-box; transform-origin: center; animation: sleigh-bob 1.6s ease-in-out -.4s infinite; }
+@keyframes sleigh-bob { 50% { transform: translateY(-3px); } }
+@keyframes fly {
+  0%   { transform: translate(-24vw, 14px); opacity: 0; }
+  2%   { opacity: .95; }
+  18%  { transform: translate(112vw, -26px); opacity: .95; }
+  19%, 100% { transform: translate(112vw, -26px); opacity: 0; }
+}
+
+canvas#snow, canvas#fx {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+#snow { z-index: 5; }
+#fx { z-index: 60; }
+
+/* Tiêu đề */
+.masthead {
+  position: relative; z-index: 2; text-align: center;
+  padding: max(18px, env(safe-area-inset-top)) 16px 0;
+}
+.masthead h1 {
+  margin: 0; font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(1.8rem, 6vw, 3.1rem); letter-spacing: -.01em; line-height: 1.1;
+  text-shadow: 0 2px 24px rgba(255, 209, 102, .35);
+}
+.tagline { margin: 6px 0 0; color: var(--ink-dim); font-size: clamp(.95rem, 2.6vw, 1.05rem); }
+.count { margin: 4px 0 0; color: var(--gold); font-size: .9rem; min-height: 1.4em; }
+
+.stage {
+  position: relative; z-index: 1; flex: 1;
+  display: grid; place-items: center;
+  padding: 8px 0 120px;
+}
+
+/* Thanh điều khiển */
+.dock {
+  position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  padding: 28px 12px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, rgba(6, 11, 28, .92) 55%);
+}
+.btn {
+  font: 600 .95rem/1 var(--font-body); color: var(--ink);
+  padding: 13px 18px; min-height: 44px; border-radius: 999px; cursor: pointer;
+  background: rgba(20, 34, 74, .8); border: 1px solid var(--panel-line);
+  transition: background .2s, transform .15s, border-color .2s;
+}
+.btn:hover { background: rgba(40, 62, 120, .9); border-color: #5470b8; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--gold); color: #2a1a00; border-color: var(--gold); }
+.btn-primary:hover { background: #ffdf8f; border-color: #ffdf8f; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+@media (max-width: 560px) {
+  .dock { gap: 8px; }
+  .dock .btn { flex: 1 1 28%; padding: 12px 8px; font-size: .85rem; }
+  .dock .btn.btn-primary { flex: 1 1 52%; font-size: .95rem; }
+  .dock .btn.btn-share { flex: 1 1 40%; font-size: .9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stars i { animation: none; opacity: .7; }
+  .sleigh { display: none; }
+}

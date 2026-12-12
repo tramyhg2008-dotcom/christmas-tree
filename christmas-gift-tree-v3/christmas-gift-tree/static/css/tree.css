@@ -1,0 +1,200 @@
+/* ===== Cây thông, đèn, ngôi sao, quà ===== */
+.tree-box {
+  position: relative;
+  width: min(92vw, 540px, calc((100dvh - 285px) * .769));   /* 285 = chừa thêm hàng nút Rũ tuyết/Xoay cây dưới tiêu đề */
+  min-width: 250px;
+  aspect-ratio: 400 / 520;
+  container-type: inline-size;
+  touch-action: pan-y;            /* vuốt dọc vẫn cuộn trang, vuốt ngang để xoay cây */
+  cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.tree-box.dragging { cursor: grabbing; }
+
+.ground {
+  position: absolute; left: -20%; right: -20%; bottom: -3.5%; height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #fff 0, #dce8ff 38%, rgba(170, 200, 255, 0) 70%);
+}
+
+/* Đung đưa theo gió (gốc cây là điểm tựa) */
+.sway {
+  position: absolute; inset: 0; transform-origin: 50% 96%;
+  animation: sway 6.5s ease-in-out infinite;
+}
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+.tree-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Gió thổi: mỗi tầng lá nghiêng nhẹ theo nhịp riêng, dây đèn đi theo cùng tầng */
+.t1, .t2, .t3, .t4, .lg1, .lg2, .lg3, .lg4, .sc1, .sc2, .sc3, .sc4 { animation: flutter var(--fd) ease-in-out var(--fo) infinite; }
+.t1, .lg1, .sc1 { --fd: 6.4s; --fo: -1s;   transform-origin: 200px 190px; }
+.t2, .lg2, .sc2 { --fd: 7.2s; --fo: -2.5s; transform-origin: 200px 300px; }
+.t3, .lg3, .sc3 { --fd: 8s;   --fo: -4s;   transform-origin: 200px 390px; }
+.t4, .lg4, .sc4 { --fd: 8.8s; --fo: -6s;   transform-origin: 200px 470px; }
+@keyframes flutter { 0%, 100% { transform: skewX(-1.1deg); } 50% { transform: skewX(1.3deg); } }
+
+/* Ánh sáng ấm tỏa quanh cây */
+.tree-box::before {
+  content: ""; position: absolute; inset: -14% -30% -6%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 200, 110, .2), rgba(255, 160, 80, .06) 60%, transparent);
+  animation: breathe 6s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+
+/* Ngôi sao + hào quang */
+.star-g .halo, .star-g .star { transform-box: fill-box; transform-origin: center; }
+.halo { animation: halo 2.8s ease-in-out infinite; }
+.halo-wide { opacity: .35; animation-duration: 4.2s; }
+@keyframes halo { 0%, 100% { transform: scale(.8); opacity: .6; } 50% { transform: scale(1.3); opacity: 1; } }
+.star { filter: drop-shadow(0 0 7px #ffd54a); animation: star 3.2s ease-in-out infinite; }
+@keyframes star { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.1); } }
+
+/* Dây đèn */
+.wire { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 1.2; }
+.glow { transform-box: fill-box; transform-origin: center; opacity: .5; }
+.bulb {
+  fill: currentColor;
+  transform-box: fill-box; transform-origin: center;
+}
+[data-lights="twinkle"] .bulb {
+  animation: twinkle 2.2s ease-in-out infinite, tint 7s linear infinite;
+  animation-delay: calc(var(--i) * -.37s), calc(var(--i) * -.9s);
+}
+@keyframes twinkle { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes tint {
+  0%, 100% { color: #ff5d73; } 25% { color: #ffd166; } 50% { color: #6ec1ff; } 75% { color: #7cf5c4; }
+}
+[data-lights="chase"] .bulb {
+  animation: chase 1.4s linear infinite; animation-delay: calc(var(--i) * -.09s);
+}
+@keyframes chase { 0% { opacity: 1; transform: scale(1.3); } 35%, 100% { opacity: .2; transform: scale(.8); } }
+[data-lights="twinkle"] .glow { animation: twinkle 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s); }
+[data-lights="chase"] .glow { animation: chase 1.4s linear infinite; animation-delay: calc(var(--i) * -.09s); }
+[data-lights="steady"] .bulb { opacity: 1; }
+[data-lights="steady"] .glow { opacity: .6; }
+
+/* Quà trên cây */
+.gifts { position: absolute; inset: 0; pointer-events: none; }
+.gift {
+  --s: 8.5;
+  position: absolute;
+  left: calc(var(--x) + var(--ox, 0%)); top: calc(var(--y) + var(--oy, 0%));   /* --ox/--oy: độ lệch do xoay cây */
+  width: calc(var(--s) * 1cqw); aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(var(--sc, 1)); opacity: var(--vis, 1);
+  padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  font-size: calc(var(--s) * .8cqw);
+}
+.gift::after { content: ""; position: absolute; inset: -8px; } /* vùng chạm rộng hơn trên điện thoại */
+.gift:hover, .gift:focus-visible { z-index: 90 !important; }
+
+.fall {
+  display: block; width: 100%; height: 100%;
+  animation: fall 1s cubic-bezier(.3, 0, .4, 1) var(--delay, 0ms) both;
+}
+@keyframes fall {
+  0%   { transform: translateY(-70cqw) rotate(-25deg); opacity: 0; }
+  45%  { transform: translateY(0) rotate(5deg); opacity: 1; }
+  62%  { transform: translateY(-12%); }
+  78%  { transform: translateY(0); }
+  88%  { transform: translateY(-4%); }
+  100% { transform: translateY(0) rotate(0); opacity: 1; }
+}
+
+.face { position: relative; display: block; width: 100%; height: 100%; transition: transform .2s; }
+.gift:hover .face, .gift:focus-visible .face { transform: scale(1.25); }
+.gift:not(.is-box) .face {
+  transform-origin: 50% -25%;
+  animation: dangle 4s ease-in-out var(--d, 0s) infinite;
+}
+.gift:not(.is-box):hover .face, .gift:not(.is-box):focus-visible .face { animation-play-state: paused; transform: scale(1.25); }
+@keyframes dangle { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+.gift:not(.is-box) .face::before { /* sợi dây treo */
+  content: ""; position: absolute; left: 50%; bottom: 92%; width: 1px; height: 2.4cqw;
+  background: rgba(255, 255, 255, .4);
+}
+.emo {
+  display: block; line-height: 1; text-align: center;
+  filter: drop-shadow(0 0 .45em var(--c)) drop-shadow(0 1px 1px rgba(0, 0, 0, .4));
+}
+.face svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+
+.tip {
+  position: absolute; bottom: 108%; left: 50%; translate: -50% 0;
+  background: rgba(6, 11, 28, .95); border: 1px solid var(--panel-line); color: var(--ink);
+  font: 600 12px/1 var(--font-body); padding: 5px 9px; border-radius: 999px;
+  white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.gift:hover .tip, .gift:focus-visible .tip { opacity: 1; }
+
+.gift.pulse .face { animation: ping 1.2s ease-out 2; }
+@keyframes ping { 50% { transform: scale(1.4); filter: brightness(1.6); } }
+
+/* Đom đóm bay quanh cây */
+.fireflies { position: absolute; inset: -6% -18% 0; pointer-events: none; }
+.fireflies i {
+  position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: #fff3a8; box-shadow: 0 0 8px 3px rgba(255, 226, 120, .7); opacity: 0;
+  animation: drift var(--t) ease-in-out var(--o) infinite;
+}
+@keyframes drift {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  15%  { opacity: .9; }
+  50%  { opacity: .45; transform: translate(var(--dx), var(--dy)); }
+  85%  { opacity: .9; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * -.4), calc(var(--dy) * 1.6)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway, .halo, .star, .bulb, .glow, .gift:not(.is-box) .face,
+  .t1, .t2, .t3, .t4, .lg1, .lg2, .lg3, .lg4, .sc1, .sc2, .sc3, .sc4, .tree-box::before,
+  .fireflies i { animation: none !important; }
+  .fireflies { display: none; }
+  .fall { animation-duration: .01s; animation-delay: 0s; }
+}
+
+/* Khi cây còn trống: nhắc nhẹ người vào treo quà đầu tiên */
+.empty-hint {
+  position: absolute; left: 50%; top: 58%; translate: -50% 0; z-index: 95;
+  display: grid; gap: 3px; justify-items: center; cursor: pointer;
+  font: 600 clamp(.8rem, 3.2cqw, .98rem)/1.25 var(--font-body); color: #2a1a00;
+  padding: 10px 16px; border-radius: 18px; border: 0;
+  background: #fff7db; box-shadow: 0 6px 24px rgba(0, 0, 0, .4), 0 0 24px rgba(255, 209, 102, .35);
+  animation: hint-bob 2.6s ease-in-out infinite;
+}
+.empty-hint small { font-weight: 400; opacity: .7; }
+@keyframes hint-bob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .empty-hint { animation: none; } }
+
+/* ===== Tuyết phủ trên tán + rũ tuyết (js/snow-shake.js) ===== */
+.snow-caps .cap-shade { fill: #9db7e6; opacity: .7; }
+.snow-caps .cap {
+  fill: #f4f8ff; stroke: #f4f8ff; stroke-width: 4; stroke-linejoin: round;
+}
+.cap-layer { opacity: calc(.55 + .45 * var(--snow, 1)); transition: opacity 1.4s ease; }  /* mỏng nhẹ khi vừa rũ, dày dần khi đầy lại */
+.lump {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  transition: transform .9s cubic-bezier(.2, .9, .3, 1.25), opacity .7s ease;
+}
+.lump .lump-main { fill: #f4f8ff; }
+.lump .lump-shade { fill: #b4c9f0; opacity: .65; }
+.lump.gone { transform: scale(0); opacity: 0; transition-duration: .16s, .16s; }
+
+/* Nền tuyết bị bụi tuyết rơi trúng thì phập phồng nhẹ */
+.ground.dusted { animation: dusted 1.2s ease-out; }
+@keyframes dusted { 35% { transform: scale(1.04, 1.12); filter: brightness(1.14); } }
+
+/* ===== Xoay cây (js/tree-spin.js) ===== */
+.star-g { transform-origin: 200px 38px; }   /* js thu/giãn ngang ngôi sao khi cây xoay */
+
+/* Bóng của cây đổ xuống nền tuyết; js đổi --sh-x/--sh-y theo góc xoay */
+.tree-shadow {
+  position: absolute; left: 13%; right: 13%; bottom: -.5%; height: 9%;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(46, 68, 132, .5) 0, rgba(46, 68, 132, .26) 48%, transparent 74%);
+  translate: calc(var(--sh-x, 5) * 1cqw) calc(var(--sh-y, 1.5) * 1cqw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lump, .lump.gone { transform: none; }           /* chỉ mờ dần, không chuyển động */
+  .ground.dusted { animation: none; }
+}
